@@ -214,7 +214,7 @@ function Breakdown({
       <td className={`py-2 pr-4 text-right ${!priced ? "" : r.revenue - r.cost >= 0 ? "text-gain" : "text-loss"}`}>
         {money(r.revenue - r.cost)}
       </td>
-      <td className="py-2 text-right">{fmtPct(r.rate)}</td>
+      <td className="py-2 text-right font-semibold text-gain">{fmtPct(r.rate)}</td>
     </tr>
   );
 
@@ -371,7 +371,7 @@ function Results({
           <dt className="text-sm text-muted">
             {showPa ? t.ratePa : t.rate}
           </dt>
-          <dd className="num text-xl">{fmtPct(rate)}</dd>
+          <dd className="num text-xl font-semibold text-gain">{fmtPct(rate)}</dd>
         </div>
         <div>
           <dt className="text-sm text-muted">{t.net12}</dt>

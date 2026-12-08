@@ -63,7 +63,7 @@ export function NetworkTable({
               <th className="py-2 text-right font-normal">{t.rate}</th>
             </tr>
           </thead>
-          <tbody className="num">
+          <tbody className="num whitespace-nowrap">
             {TIERS.slice()
               .reverse()
               .map((tier) => network ? (
@@ -91,13 +91,15 @@ export function NetworkTable({
                   <td className="py-2.5 text-right">
                     {pa ? (
                       <>
-                        {fmtPct(totalAprPct(tier, network.height, network.nodes[tier], pa))}
+                        <span className="font-semibold text-gain">
+                          {fmtPct(totalAprPct(tier, network.height, network.nodes[tier], pa))}
+                        </span>
                         <span className="block text-xs text-muted">
                           {t.native(fmtPct(fluxAprPct(tier, network.height, network.nodes[tier])))}
                         </span>
                       </>
                     ) : (
-                      fmtPct(fluxAprPct(tier, network.height, network.nodes[tier]))
+                      <span className="font-semibold text-gain">{fmtPct(fluxAprPct(tier, network.height, network.nodes[tier]))}</span>
                     )}
                   </td>
                 </tr>
@@ -120,7 +122,7 @@ export function NetworkTable({
                 </tr>
               ))}
             {/* Titan: shared nodes anyone can stake into. Same two-line height loaded or not, so nothing shifts. */}
-            <tr className="border-b border-line/60 bg-nimbus/10 whitespace-nowrap">
+            <tr className="border-b border-line/60 bg-nimbus/10">
               <td className="py-2.5 pr-4 pl-2">
                 <span className="font-medium">
                   {t.titan} <span className="font-normal text-muted">{t.shared}</span>

@@ -226,7 +226,7 @@ export function LookupTab({ state, update, price }: Props) {
               )}
               <div>
                 <dt className="text-sm text-muted">{t.rate}</dt>
-                <dd className="num text-2xl font-semibold">{fmtPct(yearRate)}</dd>
+                <dd className="num text-2xl font-semibold text-gain">{fmtPct(yearRate)}</dd>
                 {paMult > 0 && <dd className="num text-xs text-muted">{t.native(fmtPct(nativeRate))}</dd>}
               </div>
             </dl>
