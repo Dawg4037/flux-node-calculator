@@ -192,6 +192,7 @@ export const ru: Messages = {
       perMonth: (flux: string, per: string | null) => `≈ ${flux} FLUX / месяц${per ? ` на ${per} FLUX` : ""}`,
       note: (site: string) =>
         `Годовые ставки после комиссии Titan, с учётом ежегодного снижения наград на 10%. Сайт Titan показывает для этого срока ~${site} (с ежемесячной капитализацией, без снижения).`,
+      about: "Об этих ставках",
       room: (n: string) => `Свободно сейчас: ${n} FLUX`,
     },
     rate: "Годовая доходность",

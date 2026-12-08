@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode } from "react";
 import { COLLATERAL, TIERS, TIER_LABEL, titanAprPct, titanSiteApyPct, type ProjectionResult } from "../../../shared/rewards.ts";
 import type { Currency } from "../../../shared/api.ts";
 import { fmtFlux, fmtInt, fmtMoney, fmtMonths, fmtPct } from "../format.ts";
@@ -29,7 +29,6 @@ function TitanInputs({
   id?: string;
 }) {
   const t = useT().earnings.titan;
-  const labelId = useId();
   const titan = market.titan;
   if (!titan) return null;
   const lockup = titanLockupFor(setup, titan);
@@ -51,10 +50,12 @@ function TitanInputs({
   };
 
   return (
-    <fieldset id={id} tabIndex={id ? -1 : undefined} className="scroll-mt-4 space-y-3 outline-none">
-      <legend className="mb-1 text-sm font-medium">{t.title}</legend>
+    <fieldset id={id} tabIndex={id ? -1 : undefined} className="scroll-mt-4 space-y-2 outline-none">
+      <legend className="text-sm font-medium">{t.title}</legend>
       <p className="text-xs text-muted">{t.intro}</p>
       <NumberField
+        inline
+        compact
         label={t.amount}
         suffix="FLUX"
         step={50}
@@ -62,44 +63,44 @@ function TitanInputs({
         value={setup.titan}
         onChange={(n) => onChange({ ...setup, titan: n })}
       />
-      <div>
-        <p id={labelId} className="mb-1 text-sm text-muted">
-          {t.lockup}
-        </p>
-        <div role="radiogroup" aria-labelledby={labelId} className="space-y-2">
-          {titan.lockups.map((l, i) => {
-            const on = l.months === lockup?.months;
-            const rate = titanAprPct(l.feePct, titan.nodes, network.height, network.nodes);
-            const month = titanFirstMonthFlux(perFlux, l, titan, network);
-            return (
-              <button
-                key={l.months}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                tabIndex={on ? 0 : -1}
-                onClick={() => pick(l.months)}
-                onKeyDown={(e) => onKey(e, i)}
-                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-md border px-3.5 py-2 text-left ${
-                  on ? "border-nimbus bg-nimbus/15" : "border-line hover:border-muted"
-                }`}
-              >
-                <span className="flex flex-col">
-                  <span className="text-sm font-semibold">{t.months(l.months)}</span>
-                  <span className="text-xs text-muted">{t.fee(l.feePct)}</span>
-                </span>
-                <span className="num flex flex-col text-right">
-                  <span className="text-xl font-bold text-gain">{fmtPct(rate)}</span>
-                  <span className="text-xs text-muted">{t.perMonth(fmtFlux(month), staked ? null : fmtInt(perFlux))}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      <div role="radiogroup" aria-label={t.lockup} className="space-y-1.5">
+        {titan.lockups.map((l, i) => {
+          const on = l.months === lockup?.months;
+          const rate = titanAprPct(l.feePct, titan.nodes, network.height, network.nodes);
+          const month = titanFirstMonthFlux(perFlux, l, titan, network);
+          return (
+            <button
+              key={l.months}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on ? 0 : -1}
+              onClick={() => pick(l.months)}
+              onKeyDown={(e) => onKey(e, i)}
+              className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-md border px-3 py-1 text-left ${
+                on ? "border-nimbus bg-nimbus/15" : "border-line hover:border-muted"
+              }`}
+            >
+              <span className="flex flex-col">
+                <span className="text-sm/tight font-semibold">{t.months(l.months)}</span>
+                <span className="text-xs/tight text-muted">{t.fee(l.feePct)}</span>
+              </span>
+              <span className="num flex flex-col text-right">
+                <span className="text-lg/tight font-bold text-gain">{fmtPct(rate)}</span>
+                <span className="text-xs/tight text-muted">{t.perMonth(fmtFlux(month), staked ? null : fmtInt(perFlux))}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
       <div className="space-y-1 text-xs text-muted">
-        {lockup && <p>{t.note(fmtPct(site))}</p>}
-        <p>{t.notes}</p>
+        <details>
+          <summary className="cursor-pointer underline decoration-dotted underline-offset-2">{t.about}</summary>
+          <div className="mt-1 space-y-1">
+            {lockup && <p>{t.note(fmtPct(site))}</p>}
+            <p>{t.notes}</p>
+          </div>
+        </details>
         {staked && setup.titan < titan.minStake && <p className="text-loss">{t.min(fmtInt(titan.minStake))}</p>}
         {staked && setup.titan > titan.maxStake && <p className="text-loss">{t.max(fmtInt(titan.maxStake))}</p>}
         {staked && !titan.open && <p className="text-loss">{t.closed(fmtInt(titan.available))}</p>}
@@ -262,31 +263,45 @@ function SetupInputs({
   const t = useT().earnings;
   return (
     <div className="space-y-4">
-      {TIERS.slice()
-        .reverse()
-        .map((tier) => (
-          <fieldset key={tier} className="grid grid-cols-2 gap-3">
-            <legend className="mb-1 flex items-center gap-2 text-sm font-medium">
-              <TierSwatch tier={tier} />
-              {TIER_LABEL[tier]}
-            </legend>
-            <NumberField
-              label={t.nodes}
-              integer
-              max={10_000}
-              value={setup.nodes[tier]}
-              onChange={(n) => onChange({ ...setup, nodes: { ...setup.nodes, [tier]: n } })}
-            />
-            <NumberField
-              label={t.costPerNode}
-              suffix={sym}
-              step={0.5}
-              max={1e9}
-              value={setup.cost[tier]}
-              onChange={(n) => onChange({ ...setup, cost: { ...setup.cost, [tier]: n } })}
-            />
-          </fieldset>
-        ))}
+      {/* One line per tier; the column headings stand in for each box's label. */}
+      <div className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-x-2 gap-y-1.5">
+        <span />
+        <span aria-hidden className="text-xs text-muted">
+          {t.nodes}
+        </span>
+        <span aria-hidden className="text-xs text-muted">
+          {t.costPerNode}
+        </span>
+        {TIERS.slice()
+          .reverse()
+          .map((tier) => (
+            <Fragment key={tier}>
+              <span className="flex items-center gap-2 text-sm font-medium">
+                <TierSwatch tier={tier} />
+                {TIER_LABEL[tier]}
+              </span>
+              <NumberField
+                compact
+                hideLabel
+                label={`${TIER_LABEL[tier]}: ${t.nodes}`}
+                integer
+                max={10_000}
+                value={setup.nodes[tier]}
+                onChange={(n) => onChange({ ...setup, nodes: { ...setup.nodes, [tier]: n } })}
+              />
+              <NumberField
+                compact
+                hideLabel
+                label={`${TIER_LABEL[tier]}: ${t.costPerNode}`}
+                suffix={sym}
+                step={0.5}
+                max={1e9}
+                value={setup.cost[tier]}
+                onChange={(n) => onChange({ ...setup, cost: { ...setup.cost, [tier]: n } })}
+              />
+            </Fragment>
+          ))}
+      </div>
       <TitanInputs setup={setup} onChange={onChange} market={market} id={titanId} />
       <NumberField
         label={t.setupCost}

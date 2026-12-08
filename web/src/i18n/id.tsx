@@ -176,6 +176,7 @@ export const id: Messages = {
       perMonth: (flux: string, per: string | null) => `≈ ${flux} FLUX / bulan${per ? ` per ${per} FLUX` : ""}`,
       note: (site: string) =>
         `Tingkat tahunan setelah biaya Titan, sudah termasuk pemotongan hadiah 10% tiap tahun. Situs Titan menampilkan ~${site} untuk masa kunci ini (bunga majemuk bulanan, tanpa pemotongan).`,
+      about: "Tentang tingkat ini",
       room: (n: string) => `Ruang tersedia sekarang: ${n} FLUX`,
     },
     rate: "Tingkat hadiah tahunan",

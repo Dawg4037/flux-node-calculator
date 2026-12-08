@@ -12,6 +12,12 @@ interface NumberFieldProps {
   suffix?: string;
   hint?: ReactNode;
   className?: string;
+  /** Slimmer box for dense input rows. */
+  compact?: boolean;
+  /** Label read by screen readers only, for rows that show column headings instead. */
+  hideLabel?: boolean;
+  /** Label to the left of the box instead of above it. */
+  inline?: boolean;
 }
 
 /** Number input that lets people type freely and commits a clamped value. */
@@ -27,6 +33,9 @@ export function NumberField({
   suffix,
   hint,
   className = "",
+  compact = false,
+  hideLabel = false,
+  inline = false,
 }: NumberFieldProps) {
   const id = useId();
   const [text, setText] = useState(String(value));
@@ -43,17 +52,21 @@ export function NumberField({
   };
 
   return (
-    <div className={className}>
-      <label htmlFor={id} className="block text-sm text-muted">
+    <div className={`${inline ? "grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] items-center gap-x-2" : ""} ${className}`}>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "block text-sm text-muted"}>
         {label}
       </label>
-      <div className="mt-1 flex items-center rounded-md border border-line bg-field focus-within:border-nimbus">
-        {prefix && <span className="pl-3 text-muted">{prefix}</span>}
+      <div
+        className={`flex items-center rounded-md border border-line bg-field focus-within:border-nimbus ${
+          hideLabel || inline ? "" : "mt-1"
+        }`}
+      >
+        {prefix && <span className={`text-muted ${compact ? "pl-2.5 text-sm" : "pl-3"}`}>{prefix}</span>}
         <input
           id={id}
           type="number"
           inputMode={integer ? "numeric" : "decimal"}
-          className="num w-full min-w-0 bg-transparent px-3 py-2 text-ink outline-none"
+          className={`num w-full min-w-0 bg-transparent text-ink outline-none ${compact ? "px-2.5 py-1.5" : "px-3 py-2"}`}
           value={text}
           min={min}
           max={max}
@@ -64,9 +77,9 @@ export function NumberField({
           }}
           onBlur={() => setText(String(value))}
         />
-        {suffix && <span className="pr-3 text-muted">{suffix}</span>}
+        {suffix && <span className={`text-muted ${compact ? "pr-2.5 text-sm" : "pr-3"}`}>{suffix}</span>}
       </div>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      {hint && <p className={`mt-1 text-xs text-muted ${inline ? "col-start-2" : ""}`}>{hint}</p>}
     </div>
   );
 }

@@ -178,6 +178,7 @@ export const pt: Messages = {
       perMonth: (flux: string, per: string | null) => `≈ ${flux} FLUX / mês${per ? ` a cada ${per} FLUX` : ""}`,
       note: (site: string) =>
         `Taxas anuais após a taxa do Titan, já com o corte anual de 10% nas recompensas. O site do Titan mostra ~${site} para este período (juros compostos mensais, sem o corte).`,
+      about: "Sobre estas taxas",
       room: (n: string) => `Espaço disponível agora: ${n} FLUX`,
     },
     rate: "Taxa anual de recompensa",

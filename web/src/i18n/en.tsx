@@ -175,6 +175,7 @@ export const en = {
       perMonth: (flux: string, per: string | null) => `≈ ${flux} FLUX / month${per ? ` per ${per} FLUX` : ""}`,
       note: (site: string) =>
         `Rates a year after Titan's fee, including the yearly 10% reward cut. Titan's own site shows ~${site} for this lockup (compounded monthly, before the cut).`,
+      about: "About these rates",
       room: (n: string) => `Room open now: ${n} FLUX`,
     },
     rate: "Yearly reward rate",
