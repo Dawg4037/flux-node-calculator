@@ -1,4 +1,4 @@
-import type { NetworkResponse } from "../../../shared/api.ts";
+import type { NetworkResponse, TitanResponse } from "../../../shared/api.ts";
 import {
   BLOCK_TIME_SECONDS,
   COLLATERAL,
@@ -9,16 +9,36 @@ import {
   parallelAssetMultiplier,
   totalAprPct,
 } from "../../../shared/rewards.ts";
-import { fmtDuration, fmtFlux, fmtInt, fmtPct } from "../format.ts";
+import { fmtDuration, fmtFlux, fmtInt, fmtPct, fmtPctRange } from "../format.ts";
 import { useT } from "../i18n/index.tsx";
-import { paActiveNow, parallelAssetsFor } from "../model.ts";
+import { paActiveNow, parallelAssetsFor, titanRateRange } from "../model.ts";
 import type { AppState } from "../state.ts";
 import { HowItWorksButton } from "./HowItWorks.tsx";
 import { Section, TierSwatch } from "./ui.tsx";
 
-export function NetworkTable({ network, state }: { network: NetworkResponse | null; state: AppState }) {
+export function NetworkTable({
+  network,
+  titan,
+  state,
+  onOpenTitan,
+}: {
+  network: NetworkResponse | null;
+  titan: TitanResponse | null;
+  state: AppState;
+  /** Shows the Titan section of Earnings and ROI. */
+  onOpenTitan: () => void;
+}) {
   const t = useT().network;
+  const range = network && titan ? titanRateRange(titan, network) : null;
+  const titanNodes =
+    titan &&
+    TIERS.slice()
+      .reverse()
+      .filter((tier) => titan.nodes[tier] > 0)
+      .map((tier) => `${fmtInt(titan.nodes[tier])} ${TIER_LABEL[tier]}`)
+      .join(" + ");
   const paMult = paActiveNow(state) ? parallelAssetMultiplier({ count: state.paCount, valuePct: 100, endHeight: 0 }) : 0;
+  const titanCols = paMult > 0 ? 7 : 6;
   const pa = paMult > 0 && network ? parallelAssetsFor(state, { network, price: 0, titan: null }) : undefined;
   return (
     <Section
@@ -99,6 +119,46 @@ export function NetworkTable({ network, state }: { network: NetworkResponse | nu
                   ))}
                 </tr>
               ))}
+            {/* Titan: shared nodes anyone can stake into. Same two-line height loaded or not, so nothing shifts. */}
+            <tr className="border-b border-line/60 bg-nimbus/10 whitespace-nowrap">
+              <td className="py-2.5 pr-4 pl-2">
+                <span className="font-medium">
+                  {t.titan} <span className="font-normal text-muted">{t.shared}</span>
+                </span>
+                <span className="block text-xs text-muted">{t.noNode}</span>
+              </td>
+              {titan && range ? (
+                <>
+                  <td className="py-2.5 pr-4 text-right">{t.titanFrom(fmtInt(titan.minStake))}</td>
+                  <td className="py-2.5 pr-4 text-right">{titanNodes || "—"}</td>
+                  <td className="py-2.5 pr-4 text-right text-muted">—</td>
+                  <td className="py-2.5 pr-4 text-right text-muted">—</td>
+                  {paMult > 0 && <td className="py-2.5 pr-4 text-right text-muted">{t.notPaid}</td>}
+                  <td className="py-2.5 pr-4 text-right">{t.twiceWeekly}</td>
+                  <td className="py-2.5 text-right">
+                    <a
+                      href="#titan-stake"
+                      title={t.titanLink}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenTitan();
+                      }}
+                      className="font-semibold text-gain underline decoration-dotted underline-offset-2"
+                    >
+                      {fmtPctRange(range.low, range.high)}
+                    </a>
+                    <span className="block text-xs text-muted">{t.afterFee(range.minFee, range.maxFee)}</span>
+                  </td>
+                </>
+              ) : (
+                Array.from({ length: titanCols }, (_, i) => (
+                  <td key={i} className={`py-2.5 text-right text-muted ${i < titanCols - 1 ? "pr-4" : ""}`}>
+                    —
+                    {i === titanCols - 1 && <span className="invisible block text-xs">—</span>}
+                  </td>
+                ))
+              )}
+            </tr>
           </tbody>
         </table>
       </div>

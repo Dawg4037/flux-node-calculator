@@ -89,6 +89,14 @@ export const pl: Messages = {
     paidEvery: "Wypłata mniej więcej co",
     rate: "Roczna stopa nagród",
     native: (pct: string) => `${pct} natywnie`,
+    titan: "Titan",
+    shared: "(współdzielony)",
+    noNode: "bez własnego węzła",
+    titanFrom: (n: string) => `od ${n} FLUX`,
+    notPaid: "nie wypłaca",
+    twiceWeekly: "~2× w tygodniu",
+    afterFee: (min: number, max: number) => `po prowizji ${min === max ? min : `${min}–${max}`}%`,
+    titanLink: "Stake w Titanie w zakładce Zarobki i ROI",
     footnote: (paCount: number | null) =>
       "Roczna stopa nagród to FLUX zarobiony w ciągu najbliższych 12 miesięcy w stosunku do zabezpieczenia, z uwzględnieniem najbliższej redukcji" +
       (paCount === null
@@ -169,14 +177,18 @@ export const pl: Messages = {
       lockup: "Okres blokady",
       lockOption: (months: number, fee: number) =>
       `${months} ${months === 1 ? "miesiąc" : [2, 3, 4].includes(months % 10) && ![12, 13, 14].includes(months % 100) ? "miesiące" : "miesięcy"} · prowizja ${fee}%`,
-      rate: (pct: string, fee: number) => `Około ${pct} rocznie po prowizji Titana (${fee}%), z uwzględnieniem corocznej obniżki nagród o 10%.`,
-      site: (pct: string) => `Strona Titana pokazuje ~${pct} (z miesięczną kapitalizacją, bez obniżki).`,
       notes: "Tylko natywny FLUX, bez aktywów równoległych. Zestakowany FLUX jest zablokowany przez cały okres; Titan wypłaca mniej więcej dwa razy w tygodniu.",
       min: (n: string) => `Minimalny stake w Titanie to ${n} FLUX.`,
       max: (n: string) => `Maksymalny pojedynczy stake w Titanie to ${n} FLUX.`,
       closed: (n: string) => `Titan nie przyjmuje teraz nowych stake'ów (zostało ${n} FLUX miejsca).`,
       defaults: "Dane na żywo z Titana są niedostępne, więc używane są zapisane prowizje.",
       link: "Otwórz Titana",
+      months: (n: number) => `${n} ${plural(n, "miesiąc", "miesiące", "miesięcy")}`,
+      fee: (fee: number) => `prowizja ${fee}%`,
+      perMonth: (flux: string, per: string | null) => `≈ ${flux} FLUX / miesiąc${per ? ` na ${per} FLUX` : ""}`,
+      note: (site: string) =>
+        `Stawki roczne po prowizji Titana, z uwzględnieniem corocznej obniżki nagród o 10%. Strona Titana pokazuje dla tego okresu ~${site} (z miesięczną kapitalizacją, bez obniżki).`,
+      room: (n: string) => `Wolne miejsce teraz: ${n} FLUX`,
     },
     rate: "Roczna stopa nagród",
     ratePa: "Roczna stopa nagród, z aktywami równoległymi",

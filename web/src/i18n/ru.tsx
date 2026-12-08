@@ -94,6 +94,14 @@ export const ru: Messages = {
     paidEvery: "Выплата примерно раз в",
     rate: "Годовая доходность",
     native: (pct: string) => `${pct} нативно`,
+    titan: "Titan",
+    shared: "(общий)",
+    noNode: "своя нода не нужна",
+    titanFrom: (n: string) => `от ${n} FLUX`,
+    notPaid: "не платятся",
+    twiceWeekly: "~2 раза в неделю",
+    afterFee: (min: number, max: number) => `после комиссии ${min === max ? min : `${min}–${max}`}%`,
+    titanLink: "Стейкинг в Titan во вкладке «Доход и ROI»",
     footnote: (paCount: number | null) =>
       "Годовая доходность — это FLUX, заработанный за следующие 12 месяцев, относительно залога, с учётом ближайшего снижения" +
       (paCount === null
@@ -173,14 +181,18 @@ export const ru: Messages = {
       lockup: "Срок блокировки",
       lockOption: (months: number, fee: number) =>
       `${months} ${months % 10 === 1 && months % 100 !== 11 ? "месяц" : [2, 3, 4].includes(months % 10) && ![12, 13, 14].includes(months % 100) ? "месяца" : "месяцев"} · комиссия ${fee}%`,
-      rate: (pct: string, fee: number) => `Около ${pct} в год после комиссии Titan (${fee}%), с учётом ежегодного снижения наград на 10%.`,
-      site: (pct: string) => `Сайт Titan показывает ~${pct} (с ежемесячной капитализацией, без снижения).`,
       notes: "Только нативный FLUX, без параллельных активов. FLUX в стейкинге заблокирован на весь срок; Titan платит примерно два раза в неделю.",
       min: (n: string) => `Минимальный стейк в Titan — ${n} FLUX.`,
       max: (n: string) => `Максимум на один стейк в Titan — ${n} FLUX.`,
       closed: (n: string) => `Titan сейчас не принимает новые стейки (свободно ${n} FLUX).`,
       defaults: "Данные Titan в реальном времени недоступны, используются сохранённые комиссии.",
       link: "Открыть Titan",
+      months: (n: number) => `${n} ${plural(n, "месяц", "месяца", "месяцев")}`,
+      fee: (fee: number) => `комиссия ${fee}%`,
+      perMonth: (flux: string, per: string | null) => `≈ ${flux} FLUX / месяц${per ? ` на ${per} FLUX` : ""}`,
+      note: (site: string) =>
+        `Годовые ставки после комиссии Titan, с учётом ежегодного снижения наград на 10%. Сайт Titan показывает для этого срока ~${site} (с ежемесячной капитализацией, без снижения).`,
+      room: (n: string) => `Свободно сейчас: ${n} FLUX`,
     },
     rate: "Годовая доходность",
     ratePa: "Годовая доходность с параллельными активами",

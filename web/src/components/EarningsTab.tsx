@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 import { COLLATERAL, TIERS, TIER_LABEL, titanAprPct, titanSiteApyPct, type ProjectionResult } from "../../../shared/rewards.ts";
 import type { Currency } from "../../../shared/api.ts";
 import { fmtFlux, fmtInt, fmtMoney, fmtMonths, fmtPct } from "../format.ts";
 import { useT } from "../i18n/index.tsx";
-import { hasHoldings, hasNodes, runProjection, titanLockupFor, type Market } from "../model.ts";
+import { hasHoldings, hasNodes, runProjection, titanFirstMonthFlux, titanLockupFor, type Market } from "../model.ts";
 import type { AppState, Setup } from "../state.ts";
 import { ParallelAssetsNote, ParallelAssetsSettings } from "./ParallelAssets.tsx";
 import { Notice, NumberField, TierSwatch, Toggle } from "./ui.tsx";
@@ -16,59 +16,101 @@ interface Props {
 
 const TITAN_URL = "https://titan.runonflux.io/";
 
-function TitanInputs({ setup, onChange, market }: { setup: Setup; onChange: (s: Setup) => void; market: Market }) {
+function TitanInputs({
+  setup,
+  onChange,
+  market,
+  id,
+}: {
+  setup: Setup;
+  onChange: (s: Setup) => void;
+  market: Market;
+  /** Anchor id; only Setup A's section has one. */
+  id?: string;
+}) {
   const t = useT().earnings.titan;
+  const labelId = useId();
   const titan = market.titan;
   if (!titan) return null;
   const lockup = titanLockupFor(setup, titan);
-  const { height, nodes } = market.network;
-  const ours = lockup ? titanAprPct(lockup.feePct, titan.nodes, height, nodes) : 0;
-  const site = lockup ? titanSiteApyPct(lockup.feePct, titan.nodes, height, nodes) : 0;
+  const { network } = market;
+  const site = lockup ? titanSiteApyPct(lockup.feePct, titan.nodes, network.height, network.nodes) : 0;
   const staked = setup.titan > 0;
+  // With no amount entered, each lockup shows what 10,000 FLUX would earn.
+  const perFlux = staked ? setup.titan : 10_000;
+  const pick = (months: number) => onChange({ ...setup, titanMonths: months });
+
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const n = titan.lockups.length;
+    const next = (i + step + n) % n;
+    pick(titan.lockups[next]!.months);
+    (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+  };
+
   return (
-    <fieldset className="space-y-3">
+    <fieldset id={id} tabIndex={id ? -1 : undefined} className="scroll-mt-4 space-y-3 outline-none">
       <legend className="mb-1 text-sm font-medium">{t.title}</legend>
       <p className="text-xs text-muted">{t.intro}</p>
-      <div className="grid grid-cols-1 gap-3">
-        <NumberField
-          label={t.amount}
-          suffix="FLUX"
-          step={50}
-          max={10_000_000}
-          value={setup.titan}
-          onChange={(n) => onChange({ ...setup, titan: n })}
-        />
-        <label className="block text-sm text-muted">
+      <NumberField
+        label={t.amount}
+        suffix="FLUX"
+        step={50}
+        max={10_000_000}
+        value={setup.titan}
+        onChange={(n) => onChange({ ...setup, titan: n })}
+      />
+      <div>
+        <p id={labelId} className="mb-1 text-sm text-muted">
           {t.lockup}
-          <select
-            value={lockup?.months ?? setup.titanMonths}
-            onChange={(e) => onChange({ ...setup, titanMonths: Number(e.target.value) })}
-            className="mt-1 w-full rounded-md border border-line bg-field px-3 py-2 text-ink"
-          >
-            {titan.lockups.map((l) => (
-              <option key={l.months} value={l.months}>
-                {t.lockOption(l.months, l.feePct)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {lockup && (
-        <div className="space-y-1 text-xs text-muted">
-          <p className="text-sm text-ink">{t.rate(fmtPct(ours), lockup.feePct)}</p>
-          <p>{t.site(fmtPct(site))}</p>
-          {staked && <p>{t.notes}</p>}
-          {staked && setup.titan < titan.minStake && <p className="text-loss">{t.min(fmtInt(titan.minStake))}</p>}
-          {staked && setup.titan > titan.maxStake && <p className="text-loss">{t.max(fmtInt(titan.maxStake))}</p>}
-          {staked && !titan.open && <p className="text-loss">{t.closed(fmtInt(titan.available))}</p>}
-          {titan.updatedAt === null && <p>{t.defaults}</p>}
-          <p>
-            <a className="underline" href={TITAN_URL} rel="noopener noreferrer" target="_blank">
-              {t.link}
-            </a>
-          </p>
+        </p>
+        <div role="radiogroup" aria-labelledby={labelId} className="space-y-2">
+          {titan.lockups.map((l, i) => {
+            const on = l.months === lockup?.months;
+            const rate = titanAprPct(l.feePct, titan.nodes, network.height, network.nodes);
+            const month = titanFirstMonthFlux(perFlux, l, titan, network);
+            return (
+              <button
+                key={l.months}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                tabIndex={on ? 0 : -1}
+                onClick={() => pick(l.months)}
+                onKeyDown={(e) => onKey(e, i)}
+                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-md border px-3.5 py-2 text-left ${
+                  on ? "border-nimbus bg-nimbus/15" : "border-line hover:border-muted"
+                }`}
+              >
+                <span className="flex flex-col">
+                  <span className="text-sm font-semibold">{t.months(l.months)}</span>
+                  <span className="text-xs text-muted">{t.fee(l.feePct)}</span>
+                </span>
+                <span className="num flex flex-col text-right">
+                  <span className="text-xl font-bold text-gain">{fmtPct(rate)}</span>
+                  <span className="text-xs text-muted">{t.perMonth(fmtFlux(month), staked ? null : fmtInt(perFlux))}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
-      )}
+      </div>
+      <div className="space-y-1 text-xs text-muted">
+        {lockup && <p>{t.note(fmtPct(site))}</p>}
+        <p>{t.notes}</p>
+        {staked && setup.titan < titan.minStake && <p className="text-loss">{t.min(fmtInt(titan.minStake))}</p>}
+        {staked && setup.titan > titan.maxStake && <p className="text-loss">{t.max(fmtInt(titan.maxStake))}</p>}
+        {staked && !titan.open && <p className="text-loss">{t.closed(fmtInt(titan.available))}</p>}
+        {titan.updatedAt === null && <p>{t.defaults}</p>}
+        <p>
+          <span className="num">{t.room(fmtInt(titan.available))}</span> ·{" "}
+          <a className="underline" href={TITAN_URL} rel="noopener noreferrer" target="_blank">
+            {t.link} ↗
+          </a>
+        </p>
+      </div>
     </fieldset>
   );
 }
@@ -208,11 +250,13 @@ function SetupInputs({
   onChange,
   currency,
   market,
+  titanId,
 }: {
   setup: Setup;
   onChange: (s: Setup) => void;
   currency: Currency;
   market: Market;
+  titanId?: string;
 }) {
   const sym = currency.toUpperCase();
   const t = useT().earnings;
@@ -243,7 +287,7 @@ function SetupInputs({
             />
           </fieldset>
         ))}
-      <TitanInputs setup={setup} onChange={onChange} market={market} />
+      <TitanInputs setup={setup} onChange={onChange} market={market} id={titanId} />
       <NumberField
         label={t.setupCost}
         suffix={sym}
@@ -372,7 +416,7 @@ export function EarningsTab({ state, update, market }: Props) {
         <p className="text-sm text-muted">
           {t.intro}
         </p>
-        <SetupInputs setup={state.a} onChange={(a) => update({ a })} currency={c} market={market} />
+        <SetupInputs setup={state.a} onChange={(a) => update({ a })} currency={c} market={market} titanId="titan-stake" />
         <div className="space-y-4 border-t border-line pt-5">
           <NumberField
             label={t.collateralPrice}

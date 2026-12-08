@@ -1,6 +1,15 @@
 /** Glue between app state, live data and the shared reward math. */
 import type { NetworkResponse, TitanLockup, TitanResponse } from "../../shared/api.ts";
-import { parallelAssetEndHeight, project, type ParallelAssets, type ProjectionResult, type TitanStake } from "../../shared/rewards.ts";
+import {
+  BLOCKS_PER_MONTH,
+  parallelAssetEndHeight,
+  project,
+  titanAprPct,
+  titanFluxForRange,
+  type ParallelAssets,
+  type ProjectionResult,
+  type TitanStake,
+} from "../../shared/rewards.ts";
 import type { AppState, Setup } from "./state.ts";
 
 export interface Market {
@@ -51,6 +60,27 @@ export function titanStakeFor(setup: Setup, titan: TitanResponse | null): TitanS
   const lockup = titanLockupFor(setup, titan);
   if (!titan || !lockup || !(setup.titan > 0)) return undefined;
   return { flux: setup.titan, feePct: lockup.feePct, nodes: titan.nodes };
+}
+
+/** Lowest and highest yearly rate across Titan's lockups (after fee, incl. the yearly cut), with the fee range. */
+export function titanRateRange(
+  titan: TitanResponse,
+  network: NetworkResponse,
+): { low: number; high: number; minFee: number; maxFee: number } | null {
+  if (titan.lockups.length === 0) return null;
+  const rates = titan.lockups.map((l) => titanAprPct(l.feePct, titan.nodes, network.height, network.nodes));
+  const fees = titan.lockups.map((l) => l.feePct);
+  return { low: Math.min(...rates), high: Math.max(...rates), minFee: Math.min(...fees), maxFee: Math.max(...fees) };
+}
+
+/** FLUX a Titan stake earns in its first month at today's network size: the projection's first-month titanFlux. */
+export function titanFirstMonthFlux(flux: number, lockup: TitanLockup, titan: TitanResponse, network: NetworkResponse): number {
+  return titanFluxForRange(
+    { flux, feePct: lockup.feePct, nodes: titan.nodes },
+    network.height,
+    BLOCKS_PER_MONTH,
+    (t) => network.nodes[t],
+  );
 }
 
 /** Parallel-asset settings for the shared math, or undefined when they're switched off. */

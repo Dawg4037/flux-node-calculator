@@ -78,6 +78,13 @@ export const fmtPrice = (n: number, currency: Currency) => {
 
 export const fmtPct = (n: number, digits = 1) => `${nf(`pct${digits}`, { maximumFractionDigits: digits }).format(n)}%`;
 
+/** "4.1–5.3%", or "4.1%" when both ends round to the same figure. */
+export const fmtPctRange = (low: number, high: number, digits = 1) => {
+  const f = nf(`pct${digits}`, { maximumFractionDigits: digits });
+  const [a, b] = [f.format(low), f.format(high)];
+  return a === b ? `${a}%` : `${a}–${b}%`;
+};
+
 export function fmtDuration(ms: number): string {
   if (ms <= 0) return words.now;
   const s = Math.floor(ms / 1000);

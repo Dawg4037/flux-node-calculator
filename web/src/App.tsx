@@ -47,6 +47,16 @@ export function App() {
     });
   };
 
+  // The Titan rate in the Tiers table leads to the Titan section of Earnings and ROI.
+  const openTitan = () => {
+    if (state.tab !== "earnings") update({ tab: "earnings" });
+    requestAnimationFrame(() => {
+      const el = document.getElementById("titan-stake");
+      el?.scrollIntoView({ block: "start" });
+      el?.focus({ preventScroll: true });
+    });
+  };
+
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length]!;
@@ -74,7 +84,7 @@ export function App() {
           <Notice tone="error">{t.app.priceError}</Notice>
         )}
 
-        <NetworkTable network={network.data} state={state} />
+        <NetworkTable network={network.data} titan={titan.data} state={state} onOpenTitan={openTitan} />
 
         <section className="border-t border-line pt-6">
           <div role="tablist" aria-label={t.app.tablist} className="mb-8 flex gap-1 overflow-x-auto border-b border-line">
